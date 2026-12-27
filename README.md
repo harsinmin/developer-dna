@@ -42,6 +42,19 @@ python examples/demo.py
 
 To isolate memories, put `--db PATH` before the command (or set `DNA_DB`). The default is `~/.dna/memory.sqlite3`. One database represents one consented developer, whose email aliases are fixed on initialization. Delete the database and any backups to start from scratch and remove this local memory. Do not commit the database, raw history, or personal exports to public repositories.
 
+## Compare Python definitions
+
+```bash
+dna ast --repo . --ref HEAD
+dna ast --repo . --ref HEAD --paths --names
+```
+
+This standalone command reads committed blobs without importing the project. It uses the running Python parser for .py and .pyi. Names and paths are opt-in. Commit IDs remain visible. The report does not update memory or infer intent.
+
+The comparison matches classes and functions by kind and qualified name within each Git file pair. Formatting and comments are ignored. Changing a method also changes its enclosing class. A renamed function appears as removal and addition. Module-level edits outside definitions may only appear in the file metrics. Nonzero deltas count import statements, exception handlers, bare except clauses, raises and async functions.
+
+Coverage lists skipped files separately, including unsupported types, duplicate definitions, parser failures, binary data and blobs larger than 1 MiB. A missing count means zero. Use trusted local repositories. See the diff command for individual line edits.
+
 ## Inspect one commit
 
 ```bash

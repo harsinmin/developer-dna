@@ -35,6 +35,19 @@ dna benchmark
 python examples/demo.py
 ```
 
+## 对比 Python 代码结构
+
+```bash
+dna ast --repo . --ref HEAD
+dna ast --repo . --ref HEAD --paths --names
+```
+
+命令读取指定非合并提交及其父提交中的文件，使用当前 Python 解释器解析 .py 和 .pyi。默认隐藏文件路径和符号名，保留提交 ID。无需初始化数据库，不导入项目代码，也不写入个人画像。
+
+按文件内的类型和限定名匹配类与函数。排版和注释变化会被忽略。修改方法也会记为所属类发生变化，函数改名会显示为删除与新增。模块级修改可能仅反映在文件指标中。delta 记录导入语句、异常处理分支、裸 except、raise 和异步函数数量的净变化。
+
+coverage 单列不支持的文件、重复定义、解析错误、二进制文件和超过 1 MiB 的文件。缺省计数为零。请使用可信仓库，逐行变化可配合 dna diff 查看。
+
 ## 查看单次提交
 
 ```bash

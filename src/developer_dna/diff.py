@@ -49,7 +49,7 @@ def parse_patch(data, paths=False):
     return files
 
 
-def report(path, ref="HEAD", paths=False):
+def revisions_for(path, ref):
     sha = _git(path, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}").decode().strip()
     if not SHA.fullmatch(sha):
         raise GitError("Expected a commit")
@@ -61,6 +61,11 @@ def report(path, ref="HEAD", paths=False):
             parents.append(line[7:].decode("ascii"))
     if len(parents) > 1:
         raise GitError("Select a non-merge commit to avoid ambiguous attribution.")
+    return parents, sha
+
+
+def report(path, ref="HEAD", paths=False):
+    parents, sha = revisions_for(path, ref)
     revisions = [*parents, sha]
     data = _git(path, "diff-tree", "--root", "--no-commit-id", "-r", "--raw",
                 "-z", "--find-renames=50%", "--unified=0", "--no-color",

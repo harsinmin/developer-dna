@@ -67,6 +67,11 @@ def parser():
     diff.add_argument("--repo", required=True)
     diff.add_argument("--ref", default="HEAD")
     diff.add_argument("--paths", action="store_true", help="Include local filenames in JSON")
+    structure = sub.add_parser("ast", help="Compare code structure across a commit")
+    structure.add_argument("--repo", required=True)
+    structure.add_argument("--ref", default="HEAD")
+    structure.add_argument("--paths", action="store_true", help="Include filenames")
+    structure.add_argument("--names", action="store_true", help="Include symbol names")
     init = sub.add_parser("init", help="Create a memory for one opted-in developer")
     init.add_argument("--author", action="append", required=True, help="Git author email; repeat for aliases")
     learn = sub.add_parser("learn", help="Read Git metadata at a local ref")
@@ -91,6 +96,11 @@ def parser():
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.command == "ast":
+            from .structure import analyze
+            dump(analyze(Path(args.repo).expanduser().resolve(strict=True),
+                         args.ref, args.paths, args.names))
+            return 0
         if args.command == "diff":
             from .diff import report
             dump(report(Path(args.repo).expanduser().resolve(strict=True), args.ref, args.paths))
