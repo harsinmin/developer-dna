@@ -1,0 +1,100 @@
+# Developer DNA
+
+English | [简体中文](README.zh-CN.md)
+
+**Your experience should not go offline when you do.**
+
+Developer DNA is an open-source, local-first engineering memory system. Its long-term goal is a developer digital twin: a model-independent layer that learns from a developer's work history, uses that experience in future engineering tasks, and eventually supports authorized, auditable on-call and maintenance workflows.
+
+This repository is the **v0.1.0 alpha foundation**, not an autonomous agent or a finished digital twin. The current engine measures observable Git behavior, exposes supporting and contradicting evidence, and lets the developer review and export those observations. It does not train a model, infer intent, change code, or execute production actions.
+
+## Quick start
+
+Requirements: Python 3.10+, Git 2.31+.
+
+```bash
+python -m venv .venv
+# macOS / Linux
+source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -e .
+
+# Choose the Git author email(s) you have permission to analyze.
+dna init --author you@example.com --author alias@example.com
+dna learn --repo /path/to/your/project
+dna learn --repo /path/to/another/project
+
+dna profile
+dna profile --json
+dna inspect developer:test-cochange
+dna review developer:test-cochange approve
+dna export --format agents-md
+dna benchmark
+```
+
+Approval requires at least five eligible commits and at least 70% support. These are conservative starting heuristics, not calibrated confidence scores. To export unreviewed candidates as **hypotheses**, explicitly pass `--include-candidates`. An approved observation is still a tendency, not an instruction to override a project's standards.
+
+For a disposable synthetic demo (no private repository required):
+
+```bash
+python examples/demo.py
+```
+
+To isolate memories, put `--db PATH` before the command (or set `DNA_DB`). The default is `~/.dna/memory.sqlite3`. One database represents one consented developer, whose email aliases are fixed on initialization. Delete the database and any backups to start from scratch and remove this local memory. Do not commit the database, raw history, or personal exports to public repositories.
+
+## What works today
+
+- Local read-only collection from Git refs; no checkout, fetch, model call, or working-tree modification.
+- Author alias filtering using exact case-insensitive Git author email matching, not commit committer identity.
+- Metadata-only observations: changed path categories, language proxies, line counts, conventional-title syntax, and apparent reverts. No raw diff, file path, subject, or plaintext email is stored.
+- Incremental observation ingestion, with the same commit counted once globally across forks. Repository-level views remain separate.
+- Four observational signals: test co-change, documentation co-change, small change scope, conventional title syntax.
+- Explicit support, counterexamples, definitions, evidence commit hashes, and review statuses.
+- Snapshot-bound review: changed evidence invalidates an older approval, so stale observations are not exported as approved.
+- Portable Markdown context suitable for manual integration into an agent's context. No agent integration is installed automatically.
+- Chronological holdout evaluation of simple binary behavior predictors. This is **not** a benchmark of coding quality, debugging, or on-call performance.
+
+## Architecture
+
+```text
+Local Git history
+       |
+       v
+Read-only collector -> Observation store (SQLite)
+       |
+       v
+Versioned signal engine -> Evidence-backed profiles
+       |
+       v
+Human review gate -> Portable agent context
+       |
+       +--> Future: semantic learning / decision memory / retrieval
+                    -> model-agnostic runtime
+                    -> advisory on-call
+                    -> explicitly authorized execution gateway
+```
+
+Developer DNA separates an observed engineering behavior from a developer's intention, a project rule, and authorization. Git history alone cannot reliably identify human-written versus AI-generated code, prove a user's reasoning, or capture unrecorded incident decisions. The roadmap deliberately separates these problems.
+
+## Testing
+
+```bash
+python -m pip install -e .
+python -m unittest discover -s tests -v
+```
+
+The tests create repositories in temporary directories and do not access user repositories or the network.
+
+## Scope and limitations
+
+This release uses extension/path heuristics rather than syntax trees and does not know every language or test layout. Conventional-title detection is syntactic. Git author email is self-reported. Apparent reverts are identified by common subject prefixes, not semantic inversion. Merge commits are excluded. Renames count as deletion/addition. Local repository identities derive from the Git common directory; moving or copying repositories can create another identity. History is additive across imports, so rewritten or abandoned branches remain in the database until reset. The collector scans ref metadata on every run but only computes diff statistics for new attributed objects.
+
+The threshold and sample counts quantify historical evidence, not model confidence or developer fidelity. Aggregate observations must not be interpreted as universal cross-project preferences. Project-specific patterns can differ; the user must review the applicable scope. See [Architecture](docs/ARCHITECTURE.md), [Learning contract](docs/LEARNING_CONTRACT.md), [Roadmap](ROADMAP.md), and [Security](SECURITY.md).
+
+## Contributing
+
+Contributions across languages, developer tooling, learning/evaluation, privacy, and incident response are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE). The license applies to the project source, not to analyzed repositories, personal profiles, or incident information.
