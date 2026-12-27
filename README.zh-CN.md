@@ -1,0 +1,49 @@
+# Developer DNA
+
+[English](README.md) | 简体中文
+
+**你的经验，不应该随着你的下线而停止工作。**
+
+Developer DNA 是一个本地优先、面向所有开发者的开源工程记忆项目。长期目标是可持续学习的开发者数字孪生体：在不同项目、模型和技术栈中积累可验证的个人工程经验，逐渐辅助编程、排查故障、技术支持和授权范围内的值守工作。
+
+目前版本是 v0.1.0 Alpha，已经实现 Git 行为证据采集、增量记忆、画像、人工审查、上下文导出和基础历史评估。尚未实现语义意图推断、模型训练、MCP 或自动化生产操作。
+
+## 运行
+
+需要 Python 3.10+ 和 Git 2.31+。
+
+```bash
+python -m venv .venv
+# macOS / Linux:
+source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -e .
+
+# 可重复 --author 添加已经获得授权的 Git 作者邮箱别名
+dna init --author you@example.com
+dna learn --repo /path/to/repository
+dna profile
+dna inspect developer:test-cochange
+dna review developer:test-cochange approve
+dna export --format agents-md
+dna benchmark
+```
+
+如果希望先体验完全虚构的测试项目，不需要提供任何私人仓库：
+
+```bash
+python examples/demo.py
+```
+
+## 设计原则
+
+- Local-first：默认不联网、不上传代码、不需要 AI API 密钥。
+- Evidence-driven：区分正面证据、反例、样本数和明确审核。
+- Developer-owned：个人记忆保存在本地 SQLite；可以隔离、备份及删除。
+- Model-agnostic：未来通过可替换的模型适配器接入，不绑定特定厂商。
+- Project-agnostic：个人聚合和仓库范围独立；不把项目习惯无条件转移到其他项目。
+- Human-governed：观察到的行为不能自动转化为个人意图、指令或授权。
+
+本版采用简单的统计指标，包括源码修改与测试/文档共变、修改范围与 commit 标题格式；它们是观察，不是人格评估。Git 作者匹配不意味着一定由人原创，模型也尚未从 Diff 进行语义学习。自动值守属于后续阶段，需要单独的授权网关和验证机制。
+
+查看 [路线图](ROADMAP.md)、[架构](docs/ARCHITECTURE.md)、[学习规范](docs/LEARNING_CONTRACT.md) 以及 [安全规范](SECURITY.md)。开源许可证初始采用 Apache 2.0；分析对象及个人 DNA 不因此成为开源资产。

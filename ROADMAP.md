@@ -1,0 +1,33 @@
+# Roadmap
+
+Developer DNA is designed for many developers and repositories, not a particular business domain, language, service provider or infrastructure.
+
+## 0.1 — Evidence foundation (implemented)
+- Local Git metadata ingestion, author filtering, incremental storage.
+- Reproducible behavioral signals with counterexamples; review and export.
+- Chronological behavioral prediction baseline, synthetic demo and unit tests.
+
+## 0.2 — Semantic DNA learning (planned)
+- Plug-in architecture for language-specific structural analysis (e.g. Tree-sitter).
+- Consent-controlled evidence bundles with redaction and model adapter interface.
+- Structured, evidence-checked semantic hypotheses: coding, architecture and decision DNA.
+- Cross-project scope inference, contradictory evidence, decay and explicit exceptions.
+- Developer feedback and append-only review audit.
+
+## 0.3 — Portable personalized coding (planned)
+- Context retrieval, MCP server and agent adapters.
+- Historical tasks replay in isolated sandboxes.
+- Compare baseline, repository-only and DNA-enhanced agents.
+- Capture accepted, edited and rejected agent work without confusing machine authorship for user preferences.
+
+## 0.5 — Read-only support / on-call (planned)
+- Incident and runbook adapters, monitoring event interface, issue triage and escalation.
+- Diagnose and propose evidence-grounded actions; generate patch candidates in sandbox.
+- Measure false alarms, diagnosis quality and human intervention.
+
+## 1.0 — Authorized developer digital twin (aspirational)
+- Preauthorized reversible operations; dry-run, policy enforcement, verification and rollback.
+- Auditable support and handoffs, guarded experience learning and model-independent runtime.
+- Graduated deployment based on safety tests and user-owned policy. Do not promise identical reasoning or zero human involvement.
+
+Version numbers identify tentative milestones, not release commitments.
