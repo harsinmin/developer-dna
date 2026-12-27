@@ -42,6 +42,20 @@ python examples/demo.py
 
 To isolate memories, put `--db PATH` before the command (or set `DNA_DB`). The default is `~/.dna/memory.sqlite3`. One database represents one consented developer, whose email aliases are fixed on initialization. Delete the database and any backups to start from scratch and remove this local memory. Do not commit the database, raw history, or personal exports to public repositories.
 
+## Compare recurring changes
+
+After learning each trusted local repository, run
+
+```bash
+dna patterns --repo ./a --repo ./b --confirmed-only
+```
+
+Omit --confirmed-only for exploratory analysis including AI and unverified work. Each run replays learned commit IDs in the selected local repositories, including previously learned branches. Large histories may take time. No automatic profile changes. Output includes commit IDs and origin labels.
+
+The five intent rules share a denominator of commits with Python source definition or metric changes. Possible extraction also requires a refactor prefix. Root snapshots, recognized reverts, incomplete Python analysis and Git failures are reported separately. Mixed signals are excluded from rates. Nonmatches mean the rule did not fire. Overall counts deduplicate commit IDs. Scope uses only IDs exclusive to one selected repository.
+
+A recurring signal needs at least five eligible samples and 70% support per repository. Two recurring repositories with no qualifying disagreement yield a cross-repository observation, or a personal candidate in confirmed mode. Project requirements and copied changes with different IDs can still confound the result. Wilson 95% intervals describe sampling uncertainty under independence, which related commits may violate. Trends compare chronological halves by author time, keeping ties together and requiring five samples each.
+
 ## Review contribution origin
 
 ```bash

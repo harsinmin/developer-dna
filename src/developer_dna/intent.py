@@ -20,6 +20,10 @@ RULES = (
 
 def infer(repo, ref="HEAD"):
     data = analyze(repo, ref, paths=True)
+    return infer_from_analysis(repo, data)
+
+
+def infer_from_analysis(repo, data):
     sha = data["commit"]
     title = _git(repo, "show", "-s", "--format=%s", "--no-notes", "--no-show-signature",
                  sha, "--").decode("utf8", "replace").strip().lower()

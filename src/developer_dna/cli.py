@@ -77,6 +77,9 @@ def parser():
     intent = sub.add_parser("intent", help="Suggest possible reasons for a commit")
     intent.add_argument("--repo", required=True)
     intent.add_argument("--ref", default="HEAD")
+    patterns = sub.add_parser("patterns", help="Compare recurring Python changes across learned repositories")
+    patterns.add_argument("--repo", action="append", required=True)
+    patterns.add_argument("--confirmed-only", action="store_true")
     attr = sub.add_parser("attribution", help="Inspect Git credits or annotate a learned commit")
     attr.add_argument("--repo", required=True, type=Path)
     attr.add_argument("--ref", default="HEAD")
@@ -135,6 +138,9 @@ def main(argv=None):
                 path, repo = repository(args.repo)
                 count = store.add(repo, collect(path, repo, authors, args.ref, store.known(repo.id)))
                 print(f"Added {count} new attributed commits. Repository ID: {repo.id}")
+            elif args.command == "patterns":
+                from .patterns import compare
+                dump(compare(store, args.repo, args.confirmed_only))
             elif args.command == "attribution":
                 dump(inspect_commit(args.repo.expanduser(), args.ref, store, args.confirm, args.clear))
             elif args.command == "benchmark":
