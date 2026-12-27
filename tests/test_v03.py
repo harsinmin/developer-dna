@@ -138,7 +138,10 @@ class Workflow(unittest.TestCase):
                 async with ClientSession(reader, writer) as client:
                     await client.initialize()
                     tools = await client.list_tools()
-                    self.assertEqual({t.name for t in tools.tools}, {"dna_profile", "dna_recall"})
+                    self.assertEqual({t.name for t in tools.tools}, {"dna_profile", "dna_recall", "dna_support"})
+                    triage = await client.call_tool("dna_support", {"issue": "503", "constraints": []})
+                    self.assertFalse(triage.isError)
+                    self.assertIn("escalate", str(triage.content))
                     summary = await client.call_tool("dna_profile", {})
                     self.assertFalse(summary.isError)
                     result = await client.call_tool("dna_recall", {"query": "校验", "constraints": []})

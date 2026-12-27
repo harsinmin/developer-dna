@@ -6,7 +6,7 @@ English | [简体中文](README.zh-CN.md)
 
 Developer DNA is an open-source, local-first engineering memory system. Its long-term goal is a developer digital twin: a model-independent layer that learns from a developer's work history, uses that experience in future engineering tasks, and eventually supports authorized, auditable on-call and maintenance workflows.
 
-**v0.3.0a1** adds opt-in model proposals, repository-scoped recall, a read-only MCP server and optional C function analysis. [Follow the agent integration walkthrough](docs/AGENTS_V03.md). The core runs offline. Human review controls what enters decision memory. Production execution remains outside this release.
+**v0.5.0a1** adds opt-in model proposals, repository-scoped recall, a read-only MCP server and optional C function analysis. [Follow the agent integration walkthrough](docs/AGENTS_V03.md). The core runs offline. Human review controls what enters decision memory. Production execution remains outside this release.
 
 ## Quick start
 
@@ -41,6 +41,10 @@ python examples/demo.py
 ```
 
 To isolate memories, put `--db PATH` before the command (or set `DNA_DB`). The default is `~/.dna/memory.sqlite3`. One database represents one consented developer, whose email aliases are fixed on initialization. Delete the database and any backups to start from scratch and remove this local memory. Do not commit the database, raw history, or personal exports to public repositories.
+
+## Historical replay and support
+
+Run `dna replay --repo .` in a learned checkout to compare fixed, repository and cross-project forecasts. Run `dna support --repo . --issue "Gateway timeout 504"` for suggested checks and matching confirmed notes. The read-only MCP tool dna_support exposes the same triage. See [methods, examples and limitations](docs/REPLAY_SUPPORT.md).
 
 ## Decision memory
 

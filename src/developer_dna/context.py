@@ -82,4 +82,11 @@ def server(db, rid):
         with readonly(db) as store:
             return retrieve(store, rid, query, constraints, limit)
 
+    @app.tool()
+    def dna_support(issue: str, constraints: list[str], severity: str = "unknown") -> dict:
+        """Suggest checks and retrieve historical notes. No execution or notifications."""
+        from .support import advise
+        with readonly(db) as store:
+            return advise(store, rid, issue, constraints, severity)
+
     return app

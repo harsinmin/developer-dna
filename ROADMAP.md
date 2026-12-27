@@ -27,7 +27,13 @@ Developer DNA is designed for many developers and repositories, not a particular
 - Compare baseline, repository-only and DNA-enhanced agents.
 - Capture accepted, edited and rejected agent work without confusing machine authorship for user preferences.
 
-## 0.5 — Read-only support / on-call (planned)
+## 0.4 and 0.5 — Replay and advisory triage (alpha)
+
+- Frozen holdouts for four behavior signals and three statistical baselines.
+- Local incident classification, escalation suggestions and confirmed notes via CLI and MCP.
+- [Methods and limitations](docs/REPLAY_SUPPORT.md).
+
+## Further support work (planned)
 - Incident and runbook adapters, monitoring event interface, issue triage and escalation.
 - Diagnose and propose evidence-grounded actions; generate patch candidates in sandbox.
 - Measure false alarms, diagnosis quality and human intervention.

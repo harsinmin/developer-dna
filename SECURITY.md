@@ -1,6 +1,6 @@
 # Security and privacy
 
-Developer DNA v0.3 is a local read-only historical analysis tool, not a security boundary or production automation tool. Use it only on repositories and identities you have consent and authorization to analyze. Treat local Git repositories and their configuration as trusted inputs; do not import untrusted repositories into a privileged environment. The program does not run a checked-out project, but Git itself and data parsers have a security surface.
+Developer DNA v0.5 is a local read-only historical analysis tool, not a security boundary or production automation tool. Use it only on repositories and identities you have consent and authorization to analyze. Treat local Git repositories and their configuration as trusted inputs; do not import untrusted repositories into a privileged environment. The program does not run a checked-out project, but Git itself and data parsers have a security surface.
 
 ## Current boundaries
 

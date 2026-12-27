@@ -85,9 +85,16 @@ def parser():
     model.add_argument("--provider", choices=("ollama", "openai-compatible"))
     model.add_argument("--endpoint")
     model.add_argument("--model")
-    for name in ("overview", "recall", "serve"):
+    for name in ("overview", "recall", "serve", "replay", "support"):
+
         tool = sub.add_parser(name)
         tool.add_argument("--repo", required=True)
+        if name == "replay":
+            tool.add_argument("--confirmed-only", action="store_true")
+        if name == "support":
+            tool.add_argument("--issue", required=True, help="Issue text or - for stdin")
+            tool.add_argument("--severity", default="unknown", choices=("unknown", "low", "high", "critical"))
+            tool.add_argument("--constraint", action="append", default=[])
         if name == "recall":
             tool.add_argument("--query", required=True)
             tool.add_argument("--constraint", action="append", default=[])
@@ -132,13 +139,20 @@ def main(argv=None):
             from .semantic import propose
             dump(propose(args.repo.expanduser(), args.ref, args.provider, args.endpoint, args.model))
             return 0
-        if args.command in ("overview", "recall", "serve"):
+        if args.command in ("overview", "recall", "serve", "replay", "support"):
             from .context import readonly, retrieve, server, summary
             _, repo = repository(args.repo)
             with readonly(args.db) as store:
                 if repo.id not in store.repositories():
                     raise ValueError("Learn this repository first")
-                if args.command == "overview":
+                if args.command == "replay":
+                    from .replay import replay
+                    dump(replay(store, repo.id, args.confirmed_only))
+                elif args.command == "support":
+                    from .support import advise
+                    issue = sys.stdin.read(16001) if args.issue == "-" else args.issue
+                    dump(advise(store, repo.id, issue, args.constraint, args.severity))
+                elif args.command == "overview":
                     dump(summary(store, repo.id)[0])
                 elif args.command == "recall":
                     dump(retrieve(store, repo.id, args.query, args.constraint, args.limit))

@@ -47,8 +47,10 @@ Set your MCP client's executable to the absolute path to the installed dna comma
 }
 ```
 
-The two tools are dna_profile() and dna_recall(query, constraints, limit=5). Pass [] for unconstrained lookup. The server opens SQLite read-only per request. Only strictly approved repository patterns and active notes with confirmed human origin both at save time and now are eligible. Overview counts intent hypotheses for active notes, including mixed signals. Recall weights context, choice and lesson token overlap 3, 2 and 1. Chinese bigrams support partial matches. Constraint sets must match exactly. Results include failures and rank by relevance, not safety or success. Limit is 1–20. Clients should cite supporting commits and preserve uncertainty. Keep all execution permissions separate.
+The original two tools are dna_profile() and dna_recall(query, constraints, limit=5). Pass [] for unconstrained lookup. The server opens SQLite read-only per request. Only strictly approved repository patterns and active notes with confirmed human origin both at save time and now are eligible. Overview counts intent hypotheses for active notes, including mixed signals. Recall weights context, choice and lesson token overlap 3, 2 and 1. Chinese bigrams support partial matches. Constraint sets must match exactly. Results include failures and rank by relevance, not safety or success. Limit is 1–20. Clients should cite supporting commits and preserve uncertainty. Keep all execution permissions separate.
 
 ## Language support and validation
 
 With the c extra, dna ast recognizes function-level changes in .c and .h via pycparser. Supply self-contained or already preprocessed C. Includes, external typedefs and compiler extensions may fail. No external preprocessor is invoked. Python remains the language for semantic rules and behavior replay. Run python -m unittest discover -s tests -v with both extras installed for the SDK handshake and C tests. Model tests use a temporary loopback HTTP fixture.
+
+Version 0.5 adds [read-only support](REPLAY_SUPPORT.md) via dna_support.
