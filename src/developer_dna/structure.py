@@ -40,6 +40,16 @@ def python_snapshot(source):
     visitor.visit(tree)
     metrics = Counter()
     for node in ast.walk(tree):
+        if isinstance(node, ast.If) and node.body and isinstance(node.body[0], ast.Raise):
+            metrics["raise_guards"] += 1
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if node.name.startswith("test_"):
+                metrics["test_functions"] += 1
+            for decorator in node.decorator_list:
+                expr = decorator.func if isinstance(decorator, ast.Call) else decorator
+                if isinstance(expr, ast.Attribute) and isinstance(expr.value, ast.Name):
+                    if expr.value.id == "functools" and expr.attr in ("cache", "lru_cache"):
+                        metrics["cache_decorators"] += 1
         if isinstance(node, ast.ExceptHandler):
             metrics["handlers"] += 1
             metrics["bare_except"] += int(node.type is None)

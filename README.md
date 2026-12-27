@@ -6,7 +6,7 @@ English | [简体中文](README.zh-CN.md)
 
 Developer DNA is an open-source, local-first engineering memory system. Its long-term goal is a developer digital twin: a model-independent layer that learns from a developer's work history, uses that experience in future engineering tasks, and eventually supports authorized, auditable on-call and maintenance workflows.
 
-This repository is the **v0.1.0 alpha foundation**, not an autonomous agent or a finished digital twin. The current engine measures observable Git behavior, exposes supporting and contradicting evidence, and lets the developer review and export those observations. It does not train a model, infer intent, change code, or execute production actions.
+This repository is the **v0.1.0 alpha foundation**, not an autonomous agent or a finished digital twin. The current engine measures observable Git behavior, exposes supporting and contradicting evidence, and lets the developer review and export those observations. It does not train a model, verify intent, change code, or execute production actions.
 
 ## Quick start
 
@@ -41,6 +41,17 @@ python examples/demo.py
 ```
 
 To isolate memories, put `--db PATH` before the command (or set `DNA_DB`). The default is `~/.dna/memory.sqlite3`. One database represents one consented developer, whose email aliases are fixed on initialization. Delete the database and any backups to start from scratch and remove this local memory. Do not commit the database, raw history, or personal exports to public repositories.
+
+## Inspect possible intent
+
+```bash
+dna intent --repo . --ref HEAD
+dna ast --repo . --ref HEAD --paths --names
+```
+
+The first command uses local Python AST rules. Match zero-based file_index values to the second report's files for the same commit. Only the second command prints paths and names. Neither writes memory. Candidate signals include increases in test_ functions in tests, handlers, conditional raises and explicit functools.cache or functools.lru_cache decorators in source. A refactor prefix plus new and edited functions in one modified source file suggests possible extraction. Titles alone never generate a candidate.
+
+Review mixed findings for opposite file deltas or added bare handlers. Check coverage for skipped files. Per-file net counts can hide replacements. Root snapshots, recognized revert titles and missing evidence trigger abstention. Results do not establish motives, authorship, test coverage or performance.
 
 ## Compare Python definitions
 
