@@ -42,6 +42,22 @@ python examples/demo.py
 
 To isolate memories, put `--db PATH` before the command (or set `DNA_DB`). The default is `~/.dna/memory.sqlite3`. One database represents one consented developer, whose email aliases are fixed on initialization. Delete the database and any backups to start from scratch and remove this local memory. Do not commit the database, raw history, or personal exports to public repositories.
 
+## Review contribution origin
+
+```bash
+dna attribution --repo . --ref HEAD
+# After init and learn, label only a commit you have checked
+dna attribution --repo . --ref HEAD --confirm human_corrected
+dna profile --confirmed-only --json
+dna attribution --repo . --ref HEAD --clear
+```
+
+Inspection works without a database. Git author matching, differing committer emails, bot markers, coauthor and assistant credits are separate signals. Recognized trailers include DNA-Origin, AI-Assisted-By and AI-Generated-By. Declarations never confirm an origin. Conflicts are flagged. Raw messages and email addresses stay out of reports.
+
+Choose one local label per learned commit SHA across forks. Options include human_authored, human_corrected, ai_assisted, ai_generated, team_convention and unknown. The latest choice replaces the previous one. Team convention is an exclusion label for project-driven changes. A correction label covers the entire commit and cannot isolate human edits inside it.
+
+By default all matched commits remain eligible, including AI work. Use --confirmed-only consistently on profile, inspect, review, export and benchmark to include only locally labeled human_authored and human_corrected commits. This view has separate approval fingerprints. Existing memories gain an empty attribution table on open. Re-run learn before labeling new history.
+
 ## Inspect possible intent
 
 ```bash

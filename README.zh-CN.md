@@ -35,6 +35,22 @@ dna benchmark
 python examples/demo.py
 ```
 
+## 核对贡献来源
+
+```bash
+dna attribution --repo . --ref HEAD
+# 完成 init 和 learn 后，仅对已核实的提交执行确认
+dna attribution --repo . --ref HEAD --confirm human_corrected
+dna profile --confirmed-only --json
+dna attribution --repo . --ref HEAD --clear
+```
+
+无需数据库即可查看署名线索。作者邮箱匹配、提交者不同、机器人标记、共同作者及助手署名分别展示。支持 DNA-Origin、AI-Assisted-By 和 AI-Generated-By 尾注。声明冲突会被标记，任何尾注都不能自动确认来源。报告隐藏原文和邮箱。
+
+每个已学习的提交 SHA 在同一数据库内共享一个本地标签，重新选择会覆盖旧值。可选 human_authored、human_corrected、ai_assisted、ai_generated、team_convention 和 unknown。团队规范标签用于排除由项目要求驱动的提交。人工纠正按整次提交计算，无法拆出其中由人修改的具体行。
+
+默认统计仍包括邮箱匹配的 AI 提交。在 profile、inspect、review、export 和 benchmark 中统一使用 --confirmed-only，才能仅保留本地确认的原创和人工纠正。该视图独立审核。旧数据库打开后自动添加空归属表，新提交需先运行 learn。
+
 ## 核对一次提交的候选意图
 
 ```bash

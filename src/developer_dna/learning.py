@@ -51,7 +51,7 @@ def measured(signal, observations):
             if (result := signal.measure(c)) is not None]
 
 
-def patterns(observations, repositories, review_state):
+def patterns(observations, repositories, review_state, confirmed_labels=None):
     result = []
     groups = [("developer", unique_commits(observations))]
     groups.extend((rid, [c for c in observations if c.repository_id == rid])
@@ -68,6 +68,9 @@ def patterns(observations, repositories, review_state):
                      "authored_at": c.authored_at, "matches": y} for c, y in evidence]
             fingerprint = hashlib.sha256(json.dumps(
                 [ENGINE_VERSION, pattern_id, refs], sort_keys=True).encode()).hexdigest()
+            if confirmed_labels is not None:
+                origins = [confirmed_labels[r["commit"]] for r in refs]
+                fingerprint = hashlib.sha256(json.dumps([fingerprint, origins]).encode()).hexdigest()
             state = review_state(pattern_id, fingerprint)
             result.append({
                 "id": pattern_id,
@@ -88,8 +91,9 @@ def patterns(observations, repositories, review_state):
     return result
 
 
-def profile(store):
-    observations = store.observations()
+def profile(store, confirmed_only=False):
+    observations = store.observations(confirmed_only)
+    labels = store.annotations()
     repositories = store.repositories()
     unique = unique_commits(observations)
     language_counts = {}
@@ -99,14 +103,18 @@ def profile(store):
     return {
         "schema_version": 1,
         "engine_version": ENGINE_VERSION,
-        "attribution": "Git author email match only; human/AI authorship and intent are unknown",
+        "attribution": ("Locally confirmed human-authored or human-corrected commits only"
+                        if confirmed_only else "Git author email match, including unverified and AI work"),
+        "confirmed_only": confirmed_only,
+        "origin_counts": {label: sum(labels.get(c.commit, "unreviewed") == label for c in unique)
+                          for label in sorted({labels.get(c.commit, "unreviewed") for c in unique})},
         "candidate_threshold": {"min_samples": MIN_SAMPLES, "support_ratio": SUPPORT_THRESHOLD},
         "repositories": repositories,
         "unique_commits": len(unique),
         "repository_commit_records": len(observations),
         "apparent_reverts": sum(c.apparent_revert for c in unique),
         "language_commit_counts": language_counts,
-        "patterns": patterns(observations, repositories, store.review_state),
+        "patterns": patterns(observations, repositories, store.review_state, labels if confirmed_only else None),
     }
 
 

@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
+from .attribution import LABELS, inspect_commit
 from .collector import GitError, author_id, collect, repository
 from .learning import benchmark, profile
 from .store import Store
@@ -37,6 +38,7 @@ def export_context(data, repo_id, include_candidates=False):
         "Generated from local Git observations; not an authorization policy.",
         "Follow current project instructions, tests, and security constraints first.",
         "Git author attribution does not establish whether a human or AI wrote the code.", "",
+        data["attribution"], "",
         "## Reviewed observations",
     ]
     allowed = [p for p in data["patterns"]
@@ -75,6 +77,12 @@ def parser():
     intent = sub.add_parser("intent", help="Suggest possible reasons for a commit")
     intent.add_argument("--repo", required=True)
     intent.add_argument("--ref", default="HEAD")
+    attr = sub.add_parser("attribution", help="Inspect Git credits or annotate a learned commit")
+    attr.add_argument("--repo", required=True, type=Path)
+    attr.add_argument("--ref", default="HEAD")
+    decision = attr.add_mutually_exclusive_group()
+    decision.add_argument("--confirm", choices=LABELS)
+    decision.add_argument("--clear", action="store_true")
     init = sub.add_parser("init", help="Create a memory for one opted-in developer")
     init.add_argument("--author", action="append", required=True, help="Git author email; repeat for aliases")
     learn = sub.add_parser("learn", help="Read Git metadata at a local ref")
@@ -93,6 +101,9 @@ def parser():
     exp.add_argument("--include-candidates", action="store_true")
     bench = sub.add_parser("benchmark", help="Measure held-out behavioral proxy prediction")
     bench.add_argument("--train-fraction", type=float, default=0.7)
+    for command in (prof, ins, rev, exp, bench):
+        command.add_argument("--confirmed-only", action="store_true",
+                             help="Include locally confirmed human authorship and corrections only")
     return p
 
 
@@ -112,6 +123,9 @@ def main(argv=None):
             from .diff import report
             dump(report(Path(args.repo).expanduser().resolve(strict=True), args.ref, args.paths))
             return 0
+        if args.command == "attribution" and not args.db.expanduser().exists():
+            dump(inspect_commit(args.repo.expanduser(), args.ref, confirm=args.confirm, clear=args.clear))
+            return 0
         with Store(args.db) as store:
             if args.command == "init":
                 store.init({author_id(e) for e in args.author})
@@ -121,10 +135,14 @@ def main(argv=None):
                 path, repo = repository(args.repo)
                 count = store.add(repo, collect(path, repo, authors, args.ref, store.known(repo.id)))
                 print(f"Added {count} new attributed commits. Repository ID: {repo.id}")
+            elif args.command == "attribution":
+                dump(inspect_commit(args.repo.expanduser(), args.ref, store, args.confirm, args.clear))
             elif args.command == "benchmark":
-                dump(benchmark(store.observations(), args.train_fraction))
+                result = benchmark(store.observations(args.confirmed_only), args.train_fraction)
+                result["confirmed_only"] = args.confirmed_only
+                dump(result)
             else:
-                data = profile(store)
+                data = profile(store, args.confirmed_only)
                 if args.command == "profile":
                     dump(data) if args.json else render_profile(data)
                 elif args.command == "export":

@@ -19,6 +19,10 @@ CREATE TABLE IF NOT EXISTS observations (
     payload TEXT NOT NULL,
     PRIMARY KEY (repository_id, commit_sha)
 );
+CREATE TABLE IF NOT EXISTS attribution (
+    commit_sha TEXT PRIMARY KEY,
+    origin TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS reviews (
     pattern_id TEXT NOT NULL,
     fingerprint TEXT NOT NULL,
@@ -88,12 +92,29 @@ class Store:
                 count += cursor.rowcount
         return count
 
-    def observations(self) -> list[CommitObservation]:
+    def has_commit(self, sha):
+        return bool(self.conn.execute(
+            "SELECT 1 FROM observations WHERE commit_sha=? LIMIT 1", (sha,)).fetchone())
+
+    def annotate(self, sha, origin):
+        with self.conn:
+            if origin is None:
+                self.conn.execute("DELETE FROM attribution WHERE commit_sha=?", (sha,))
+            else:
+                self.conn.execute("INSERT OR REPLACE INTO attribution VALUES (?,?)", (sha, origin))
+
+    def annotations(self):
+        return dict(self.conn.execute("SELECT commit_sha,origin FROM attribution"))
+
+    def observations(self, confirmed_only=False) -> list[CommitObservation]:
         self.authors()
+        labels = self.annotations() if confirmed_only else {}
         result = []
         for (payload,) in self.conn.execute(
                 "SELECT payload FROM observations ORDER BY authored_at, commit_sha, repository_id"):
             data = json.loads(payload)
+            if confirmed_only and labels.get(data["commit"]) not in ("human_authored", "human_corrected"):
+                continue
             data["languages"] = tuple(data["languages"])
             result.append(CommitObservation(**data))
         return result
