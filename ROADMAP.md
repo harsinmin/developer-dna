@@ -7,15 +7,22 @@ Developer DNA is designed for many developers and repositories, not a particular
 - Reproducible behavioral signals with counterexamples; review and export.
 - Chronological behavioral prediction baseline, synthetic demo and unit tests.
 
-## 0.2 — Semantic DNA learning (planned)
+## 0.3.0a1 — Agent integration (implemented alpha)
+
+- Local evidence previews and optional Ollama or Chat Completions proposals.
+- Reviewed decision history, strict repository overview and keyword recall.
+- Read-only MCP over stdio and optional C function comparisons.
+- See [integration and limitations](docs/AGENTS_V03.md).
+
+## Ongoing learning research
 - Plug-in architecture for language-specific structural analysis (e.g. Tree-sitter).
 - Consent-controlled evidence bundles with redaction and model adapter interface.
 - Structured, evidence-checked semantic hypotheses: coding, architecture and decision DNA.
 - Cross-project scope inference, contradictory evidence, decay and explicit exceptions.
 - Developer feedback and append-only review audit.
 
-## 0.3 — Portable personalized coding (planned)
-- Context retrieval, MCP server and agent adapters.
+## Further personalized coding research
+- Additional agent adapters and semantic search.
 - Historical tasks replay in isolated sandboxes.
 - Compare baseline, repository-only and DNA-enhanced agents.
 - Capture accepted, edited and rejected agent work without confusing machine authorship for user preferences.

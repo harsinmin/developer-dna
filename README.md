@@ -6,7 +6,7 @@ English | [简体中文](README.zh-CN.md)
 
 Developer DNA is an open-source, local-first engineering memory system. Its long-term goal is a developer digital twin: a model-independent layer that learns from a developer's work history, uses that experience in future engineering tasks, and eventually supports authorized, auditable on-call and maintenance workflows.
 
-This repository is the **v0.1.0 alpha foundation**, not an autonomous agent or a finished digital twin. The current engine measures observable Git behavior, exposes supporting and contradicting evidence, and lets the developer review and export those observations. It does not train a model, verify intent, change code, or execute production actions.
+**v0.3.0a1** adds opt-in model proposals, repository-scoped recall, a read-only MCP server and optional C function analysis. [Follow the agent integration walkthrough](docs/AGENTS_V03.md). The core runs offline. Human review controls what enters decision memory. Production execution remains outside this release.
 
 ## Quick start
 
@@ -137,9 +137,9 @@ Versioned signal engine -> Evidence-backed profiles
        v
 Human review gate -> Portable agent context
        |
-       +--> Future: semantic learning / decision memory / retrieval
-                    -> model-agnostic runtime
-                    -> advisory on-call
+       +--> Model proposals / decision memory / retrieval
+                    -> read-only MCP tools
+                    -> Future advisory on-call
                     -> explicitly authorized execution gateway
 ```
 
@@ -156,7 +156,7 @@ The tests create repositories in temporary directories and do not access user re
 
 ## Scope and limitations
 
-This release uses extension/path heuristics rather than syntax trees and does not know every language or test layout. Conventional-title detection is syntactic. Git author email is self-reported. Apparent reverts are identified by common subject prefixes, not semantic inversion. Merge commits are excluded. Renames count as deletion/addition. Local repository identities derive from the Git common directory; moving or copying repositories can create another identity. History is additive across imports, so rewritten or abandoned branches remain in the database until reset. The collector scans ref metadata on every run but only computes diff statistics for new attributed objects.
+The metadata collector uses extension and path heuristics. Separate AST analysis covers Python and optional C. Conventional-title detection is syntactic. Git author email is self-reported. Apparent reverts are identified by common subject prefixes, not semantic inversion. Merge commits are excluded. Renames count as deletion/addition. Local repository identities derive from the Git common directory; moving or copying repositories can create another identity. History is additive across imports, so rewritten or abandoned branches remain in the database until reset. The collector scans ref metadata on every run but only computes diff statistics for new attributed objects.
 
 The threshold and sample counts quantify historical evidence, not model confidence or developer fidelity. Aggregate observations must not be interpreted as universal cross-project preferences. Project-specific patterns can differ; the user must review the applicable scope. See [Architecture](docs/ARCHITECTURE.md), [Learning contract](docs/LEARNING_CONTRACT.md), [Roadmap](ROADMAP.md), and [Security](SECURITY.md).
 

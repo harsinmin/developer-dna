@@ -25,6 +25,7 @@ def register(sub):
             cmd.add_argument("--constraint", action="append", default=[])
         if action == "save":
             cmd.add_argument("--choice", required=True)
+            cmd.add_argument("--review-proposal", help="JSON proposal reviewed for this commit")
             cmd.add_argument("--alternative", action="append", default=[])
             cmd.add_argument("--reason")
             cmd.add_argument("--lesson")
@@ -139,6 +140,17 @@ def run(store, args):
     if args.action == "draft":
         return dict(base, revision=len(history), context=None, constraints=None, choice=None,
                     alternatives=None, reason=None, outcome="unknown", lesson=None, active=False)
+    if args.review_proposal:
+        from .semantic import validate, evidence_for
+        with open(args.review_proposal, encoding="utf8") as source:
+            draft = json.loads(source.read(131073))
+        if not isinstance(draft, dict) or draft.get("commit") != sha or draft.get("status") != "review_needed":
+            raise ValueError("Expected a reviewed proposal for this exact commit")
+        current = evidence_for(evidence)
+        if draft.get("evidence") != current:
+            raise ValueError("Evidence changed. Generate a fresh proposal.")
+        validate(draft.get("proposal"), current)
+        base["reviewed_proposal"] = draft["proposal"]
     base.update(context=context, constraints=constraints, choice=clean(args.choice),
                 alternatives=[clean(a) for a in args.alternative] or None,
                 reason=clean(args.reason) if args.reason is not None else None,

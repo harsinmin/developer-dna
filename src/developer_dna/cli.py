@@ -79,6 +79,19 @@ def parser():
     intent.add_argument("--ref", default="HEAD")
     from .decisions import register
     register(sub)
+    model = sub.add_parser("semantic", help="Preview evidence or explicitly request a hypothesis")
+    model.add_argument("--repo", required=True, type=Path)
+    model.add_argument("--ref", default="HEAD")
+    model.add_argument("--provider", choices=("ollama", "openai-compatible"))
+    model.add_argument("--endpoint")
+    model.add_argument("--model")
+    for name in ("overview", "recall", "serve"):
+        tool = sub.add_parser(name)
+        tool.add_argument("--repo", required=True)
+        if name == "recall":
+            tool.add_argument("--query", required=True)
+            tool.add_argument("--constraint", action="append", default=[])
+            tool.add_argument("--limit", type=int, default=5)
     patterns = sub.add_parser("patterns", help="Compare recurring Python changes across learned repositories")
     patterns.add_argument("--repo", action="append", required=True)
     patterns.add_argument("--confirmed-only", action="store_true")
@@ -115,6 +128,23 @@ def parser():
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.command == "semantic":
+            from .semantic import propose
+            dump(propose(args.repo.expanduser(), args.ref, args.provider, args.endpoint, args.model))
+            return 0
+        if args.command in ("overview", "recall", "serve"):
+            from .context import readonly, retrieve, server, summary
+            _, repo = repository(args.repo)
+            with readonly(args.db) as store:
+                if repo.id not in store.repositories():
+                    raise ValueError("Learn this repository first")
+                if args.command == "overview":
+                    dump(summary(store, repo.id)[0])
+                elif args.command == "recall":
+                    dump(retrieve(store, repo.id, args.query, args.constraint, args.limit))
+            if args.command == "serve":
+                server(args.db, repo.id).run(transport="stdio")
+            return 0
         if args.command == "intent":
             from .intent import infer
             dump(infer(Path(args.repo).expanduser().resolve(strict=True), args.ref))

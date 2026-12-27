@@ -4,6 +4,7 @@ import os
 from collections import Counter
 from pathlib import PurePosixPath
 
+from .c_adapter import c_snapshot
 from .collector import _git
 from .diff import revisions_for
 
@@ -63,7 +64,7 @@ def python_snapshot(source):
 
 
 # Adapter contract: bytes -> ({(kind, qualified name): (line, structure)}, counts)
-PARSERS = {".py": python_snapshot, ".pyi": python_snapshot}
+PARSERS = {".c": c_snapshot, ".h": c_snapshot, ".py": python_snapshot, ".pyi": python_snapshot}
 
 
 def snapshot(repo, mode, oid, name):
@@ -109,7 +110,7 @@ def analyze(repo, ref="HEAD", paths=False, names=False):
         except ValueError as exc:
             reason = str(exc)
             item["status"] = reason if reason in {
-                "duplicate", "unsupported", "non_regular", "too_large", "binary"
+                "missing_parser", "duplicate", "unsupported", "non_regular", "too_large", "binary"
             } else "parse_error"
             continue
         changes = []

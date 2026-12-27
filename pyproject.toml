@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "developer-dna"
-version = "0.1.0"
+version = "0.3.0a1"
 description = "Evidence-driven, local-first engineering memory for developer digital twins"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -22,3 +22,7 @@ dna = "developer_dna.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.29,<2"]
+c = ["pycparser>=3,<4"]
