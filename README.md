@@ -6,7 +6,11 @@ English | [简体中文](README.zh-CN.md)
 
 Developer DNA is an open-source, local-first engineering memory system. Its long-term goal is a developer digital twin: a model-independent layer that learns from a developer's work history, uses that experience in future engineering tasks, and eventually supports authorized, auditable on-call and maintenance workflows.
 
-**v0.5.0a1** adds opt-in model proposals, repository-scoped recall, a read-only MCP server and optional C function analysis. [Follow the agent integration walkthrough](docs/AGENTS_V03.md). The core runs offline. Human review controls what enters decision memory. Production execution remains outside this release.
+**v0.6.0a1** adds opt-in model proposals, repository-scoped recall, a read-only MCP server and optional C function analysis. [Follow the agent integration walkthrough](docs/AGENTS_V03.md). The core runs offline. Human review controls what enters decision memory. Production execution remains outside this release.
+
+## Try the local dashboard
+
+After installation, run `dna start --demo` for 48 synthetic observations, then `dna start --repo .` inside a trusted Git project. Repeat to refresh. No API key required. See [trial instructions](docs/TRIAL.md) for multiple repositories, private storage, time weighting and evaluation limits.
 
 ## Quick start
 

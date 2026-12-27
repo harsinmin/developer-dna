@@ -77,6 +77,8 @@ def parser():
     intent = sub.add_parser("intent", help="Suggest possible reasons for a commit")
     intent.add_argument("--repo", required=True)
     intent.add_argument("--ref", default="HEAD")
+    from .start import register as register_start
+    register_start(sub)
     from .decisions import register
     register(sub)
     model = sub.add_parser("semantic", help="Preview evidence or explicitly request a hypothesis")
@@ -135,6 +137,10 @@ def parser():
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.command == "start" and args.demo:
+            from .start import demo
+            demo(args.db, args)
+            return 0
         if args.command == "semantic":
             from .semantic import propose
             dump(propose(args.repo.expanduser(), args.ref, args.provider, args.endpoint, args.model))
@@ -176,7 +182,10 @@ def main(argv=None):
             dump(inspect_commit(args.repo.expanduser(), args.ref, confirm=args.confirm, clear=args.clear))
             return 0
         with Store(args.db) as store:
-            if args.command == "init":
+            if args.command == "start":
+                from .start import start
+                start(store, args)
+            elif args.command == "init":
                 store.init({author_id(e) for e in args.author})
                 print("Developer memory initialized. Author aliases are fixed for this database.")
             elif args.command == "learn":

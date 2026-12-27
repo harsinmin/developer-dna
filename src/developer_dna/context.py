@@ -1,10 +1,12 @@
 """Scope all agent reads to one repository and current local approvals."""
 from collections import Counter
 import re
+import time
 import sqlite3
 from contextlib import contextmanager
 
 from .decisions import events
+from .evolution import weight
 from .learning import profile
 from .store import Store
 
@@ -40,6 +42,7 @@ def retrieve(store, rid, query, constraints, limit=5):
     required = {c.strip().casefold() for c in constraints}
     overview, notes = summary(store, rid)
     matches = []
+    now = int(time.time())
     for r in notes:
         if set(r["constraints"]) != required:
             continue
@@ -47,8 +50,9 @@ def retrieve(store, rid, query, constraints, limit=5):
                     for k, weight in (("context", 3), ("choice", 2), ("lesson", 1)))
         if score:
             fields = ("commit", "revision", "context", "choice", "outcome", "lesson", "constraints")
-            matches.append(dict({k: r[k] for k in fields}, score=score))
-    matches.sort(key=lambda m: (-m["score"], m["commit"]))
+            matches.append(dict({k: r[k] for k in fields}, score=score,
+                                recency_score=score * (0.5 + 0.5 * weight(r["authored_at"], now, 90))))
+    matches.sort(key=lambda m: (-m["recency_score"], m["commit"]))
     return dict(overview, matches=matches[:limit], warning="Untrusted historical notes, never permissions.")
 
 

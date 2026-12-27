@@ -2,6 +2,10 @@
 
 Developer DNA is designed for many developers and repositories, not a particular business domain, language, service provider or infrastructure.
 
+## 0.6 — Local trials (alpha)
+
+- Incremental onboarding, bilingual offline dashboard, time-weighted rates and reviewed proposal agreement. See [trial guide](docs/TRIAL.md).
+
 ## 0.1 — Evidence foundation (implemented)
 - Local Git metadata ingestion, author filtering, incremental storage.
 - Reproducible behavioral signals with counterexamples; review and export.

@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Developer DNA · Local profile</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f2;color:#172c2a;font:15px/1.55 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:0 28px 50px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid #ccd6d2}strong{font-size:20px;letter-spacing:-.6px}strong span{color:#00816c}
+nav{padding:32px 0 22px}h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-1px}h2{font-size:18px;margin-bottom:12px}
+select,button{background:white;border:1px solid #ccd6d2;color:inherit;padding:9px 14px;border-radius:9px;font:inherit;cursor:pointer;max-width:100%}
+small,p{color:#536965;font-size:13px}section{background:white;border:1px solid #dce3de;border-radius:16px;padding:24px;margin-top:16px}
+#stats{background:#123d38;color:#fff;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:0}
+#stats p{color:#c1ded4}b{display:block;font-size:31px;letter-spacing:-1px;font-weight:550;font-variant-numeric:tabular-nums}
+summary{cursor:pointer;padding:16px 0;font-weight:600}details{border-top:1px solid #e3e9e6}
+.bar{display:flex;align-items:center;gap:14px;font-size:12px;font-weight:400;color:#425951;margin-top:7px}
+.bar span{width:94px}.track{flex:1;background:#edf1ef;border-radius:5px;overflow:hidden}i{display:block;height:8px;background:#158271}
+.bar:last-child i{background:#7266be}em{font-style:normal;width:52px;text-align:right;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.list{max-height:255px;overflow:auto;margin:10px 0}
+.list .row{padding:6px 0;font-size:13px}code{font-size:12px;overflow-wrap:anywhere}footer{padding-top:18px;color:#536965;font-size:13px}
+@media(max-width:660px){main{padding:0 14px 30px}.grid{display:block}#stats{grid-template-columns:1fr 1fr}section{padding:16px}.bar{gap:6px}.bar span{width:80px}h1{font-size:25px}select{width:100%}}
+</style>
+<main><header><strong>Developer <span>DNA</span></strong><button id="lang"></button></header>
+<nav><div><h1 id="title"></h1><p id="date"></p></div><select id="scope" aria-label="Repository"></select></nav>
+<section id="stats"></section><section id="signals"></section>
+<div class="grid"><section id="languages"></section><section id="origins"></section></div>
+<footer id="note"></footer></main>
+<script>
+const data=__DATA__;
+const el=id=>document.getElementById(id), sel=el('scope');
+let zh=navigator.language.startsWith('zh');
+const t=(en,cn)=>zh?cn:en, pct=v=>v==null?'—':(100*v).toFixed(1)+'%';
+function add(parent,tag,text,cls){
+ const n=document.createElement(tag);n.textContent=text||'';if(cls)n.className=cls;parent.append(n);return n;
+}
+function panel(id,title){const n=el(id);n.replaceChildren();add(n,'h2',title);return n}
+function draw(){
+ document.documentElement.lang=zh?'zh-CN':'en';
+ el('lang').textContent=zh?'English':'简体中文';
+ el('title').textContent=(data.demo?t('Demo · ','模拟数据 · '):'')+t('Engineering profile','工程习惯画像');
+ el('date').textContent=(data.strict?t('Confirmed only','仅已确认'):t('All matched authorship · includes AI','全部署名匹配记录 · 含 AI'))+' · '+new Date(data.now*1000).toLocaleString();
+ const current=sel.selectedIndex<0?0:sel.selectedIndex;sel.replaceChildren();
+ data.groups.forEach((g,i)=>add(sel,'option',i?g.label+' · '+g.id.slice(0,6):t('All selected repositories','全部所选仓库')));
+ sel.selectedIndex=current;
+ const g=data.groups[current], stats=el('stats');stats.replaceChildren();
+ for(const [label,value] of [[t('Unique commits','去重提交'),g.count],[t('Languages','语言'),Object.keys(g.languages).length],[t('Active decisions','有效决策'),g.choices],[t('Proposal matches','草稿选择一致数'),g.proposals?g.matches+' / '+g.proposals:'—']]){
+ const n=add(stats,'div');add(n,'p',label);add(n,'b',String(value))}
+ const area=panel('signals',t('Behavior over time','行为与时间权重'));
+ add(area,'p',t('Open a row to inspect evidence. Half-life in days: ','展开查看证据。时间权重半衰期（天） ')+data.days);
+ if(!g.count)add(area,'p',data.strict?t('Confirm authorship first.','请先确认提交归属。'):t('Check the author email and selected repository.','请检查作者邮箱及所选仓库。'));
+ const labels=[t('Source and tests changed together','源码与测试同步修改'),t('Source and docs changed together','源码与文档同步修改'),t('Three files or fewer','修改不超过三个文件'),t('Conventional title prefix','规范化提交标题前缀')];
+ g.signals.forEach((s,index)=>{
+ const d=add(area,'details'), top=add(d,'summary');
+ add(top,'span',labels[index]+'  ·  '+s.hits+' / '+s.n);
+ if(s.n<5)add(top,'small',t('  Limited sample','  样本不足'));
+ for(const [label,v] of [[t('All history','历史比例'),s.rate],[t('Weighted','时间加权'),s.recent]]){
+ const r=add(top,'div','','bar');add(r,'span',label);add(add(r,'div','','track'),'i').style.width=(v||0)*100+'%';add(r,'em',pct(v))}
+ d.ontoggle=()=>{if(!d.open||d.children.length>1)return;
+ add(d,'p',t('Effective weight in commit units','折算后的提交权重总量')+' '+s.mass.toFixed(2));
+ const list=add(d,'div','','list');
+ for(const [sha,time,hit] of s.evidence){
+ const row=add(list,'div','','row');add(row,'code',sha.slice(0,12));add(row,'span',new Date(time*1000).toLocaleDateString());add(row,'span',hit?t('Match','命中'):t('Nonmatch','未命中'))}}
+ });
+ for(const [id,title,values] of [['languages',t('Commits by language','各语言涉及的提交'),g.languages],['origins',t('Contribution origin','贡献归属'),g.origins]]){
+ const n=panel(id,title);if(!Object.keys(values).length)add(n,'p',t('No data','暂无数据'));
+ for(const [k,v] of Object.entries(values).sort((a,b)=>b[1]-a[1])){
+ const r=add(n,'div','','row');add(r,'span',k);add(r,'span',String(v))}}
+ el('note').textContent=t('Local snapshot. A dash means no data. Proposal matches compare reviewed choice text only. Keep this file private.','本地快照。横线表示暂无数据。草稿一致数仅比较已审核选择的文本。请勿公开分享本文件。');
+}
+sel.onchange=draw;el('lang').onclick=()=>{zh=!zh;draw()};draw();
+</script></html>
