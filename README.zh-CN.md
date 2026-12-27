@@ -6,7 +6,7 @@
 
 Developer DNA 是一个本地优先、面向所有开发者的开源工程记忆项目。长期目标是可持续学习的开发者数字孪生体：在不同项目、模型和技术栈中积累可验证的个人工程经验，逐渐辅助编程、排查故障、技术支持和授权范围内的值守工作。
 
-当前版本 v0.6.0a1 支持模型生成候选决策、人工核对、按仓库检索经验和只读 MCP。C 函数分析为可选安装。默认离线运行，尚未接入生产运维。[查看配置与完整流程](docs/AGENTS_V03.md)。
+当前版本 v0.6.1a1 支持模型生成候选决策、人工核对、按仓库检索经验和只读 MCP。C 函数分析为可选安装。默认离线运行，尚未接入生产运维。[查看配置与完整流程](docs/AGENTS_V03.md)。
 
 安装扩展可运行 `python -m pip install -e ".[mcp,c]"`。运行 `dna semantic --repo .` 预览证据，指定模型及服务地址后才发送。模型草稿须核对再保存。先确认提交归属，再保存决策，才能通过 `dna overview --repo .` 和 `dna recall --repo . --query 校验` 读取。MCP 客户端可读取匹配的历史经验，请使用可信客户端。
 
@@ -132,3 +132,5 @@ dna diff --repo . --ref HEAD~1 --paths
 本版采用简单的统计指标，包括源码修改与测试/文档共变、修改范围与 commit 标题格式；它们是观察，不是人格评估。Git 作者匹配不意味着一定由人原创，模型也尚未从 Diff 进行语义学习。自动值守属于后续阶段，需要单独的授权网关和验证机制。
 
 查看 [路线图](ROADMAP.md)、[架构](docs/ARCHITECTURE.md)、[学习规范](docs/LEARNING_CONTRACT.md) 以及 [安全规范](SECURITY.md)。开源许可证初始采用 Apache 2.0；分析对象及个人 DNA 不因此成为开源资产。
+
+Copyright 2026 Developer DNA contributors · [署名声明](NOTICE) · [品牌使用](TRADEMARK.md) · [项目治理](docs/GOVERNANCE.md) · [贡献指南](CONTRIBUTING.md)

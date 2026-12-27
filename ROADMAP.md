@@ -2,6 +2,10 @@
 
 Developer DNA is designed for many developers and repositories, not a particular business domain, language, service provider or infrastructure.
 
+## 0.6.1 — Attribution and governance (alpha)
+
+- [Contributor rights, distribution and private trial safeguards](docs/GOVERNANCE.md).
+
 ## 0.6 — Local trials (alpha)
 
 - Incremental onboarding, bilingual offline dashboard, time-weighted rates and reviewed proposal agreement. See [trial guide](docs/TRIAL.md).

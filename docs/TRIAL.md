@@ -1,4 +1,4 @@
-# First local trial · 0.6.0a1
+# First local trial · 0.6.1a1
 
 Run in a Python 3.10+ virtual environment with Git available. Install the checkout with python -m pip install . or run from the source directory with PYTHONPATH=src on macOS/Linux. The base package needs no API key or model. Start with synthetic data.
 
