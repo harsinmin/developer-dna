@@ -42,6 +42,17 @@ python examples/demo.py
 
 To isolate memories, put `--db PATH` before the command (or set `DNA_DB`). The default is `~/.dna/memory.sqlite3`. One database represents one consented developer, whose email aliases are fixed on initialization. Delete the database and any backups to start from scratch and remove this local memory. Do not commit the database, raw history, or personal exports to public repositories.
 
+## Inspect one commit
+
+```bash
+dna diff --repo . --ref HEAD
+dna diff --repo . --ref HEAD~1 --paths
+```
+
+Works independently of init and author filters. Select a trusted local repository and a non-merge commit. JSON includes file operations, mode changes, path-based language/category, and zero-context hunk coordinates. Each hunk gives old_start, deleted, new_start and added using Git's unified diff conventions. Binary line counts are null and excluded from line totals. Git detects renames at 50% similarity. A pure rename counts once here, while legacy profile counts remain unchanged.
+
+Patch content is processed in memory and never included in the report. Large patches can use significant memory. Paths are opt-in. Commit IDs can still identify projects. No database writes or automatic profile updates occur. The command reports changes without assigning intent.
+
 ## What works today
 
 - Local read-only collection from Git refs; no checkout, fetch, model call, or working-tree modification.
