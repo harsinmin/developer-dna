@@ -15,3 +15,5 @@ Developer DNA v0.1 is a local read-only historical analysis tool, not a security
 ## Reporting
 
 When a public repository is created, use its private vulnerability reporting channel if enabled. Until then, contact the maintainer privately. Do not disclose secrets, private commit history or exploitation instructions in public issues.
+
+Decision notes contain user-entered free text and historical revisions, including retired records. Keep secrets out of notes, shell history, reports and database backups.

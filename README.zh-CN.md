@@ -35,6 +35,12 @@ dna benchmark
 python examples/demo.py
 ```
 
+## 工程决策记忆
+
+在已学习的仓库中运行 `dna decision draft --repo .` 查看证据。通过 save 记录情境、约束、备选方案、选择、理由、结果与经验。history 查看历史，retire 停用，recall 按情境和约束精确匹配，evaluate 按保存顺序回放首次决策。评估只使用更早保存且提交作者时间更早的样本。
+
+每次保存会完整替换当前版本，旧版本和停用记录仍保存在本地。不要输入密钥。检索与评估可加 --confirmed-only，按保存时的归属快照筛选。结果衡量人工标签的一致性，单个成功样本也可产生预测。详见[操作示例及限制](docs/DECISIONS.md)。
+
 ## 跨仓库比较行为规律
 
 先对每个可信本地仓库运行 learn，再执行

@@ -42,6 +42,10 @@ python examples/demo.py
 
 To isolate memories, put `--db PATH` before the command (or set `DNA_DB`). The default is `~/.dna/memory.sqlite3`. One database represents one consented developer, whose email aliases are fixed on initialization. Delete the database and any backups to start from scratch and remove this local memory. Do not commit the database, raw history, or personal exports to public repositories.
 
+## Decision memory
+
+Use [the decision workflow](docs/DECISIONS.md) to inspect evidence, record constraints and outcomes, revise or retire local notes, recall matching examples and evaluate historical choice predictions. Requires a learned repository. Free-text notes and all prior versions remain in the private SQLite database.
+
 ## Compare recurring changes
 
 After learning each trusted local repository, run

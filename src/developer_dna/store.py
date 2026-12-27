@@ -23,6 +23,16 @@ CREATE TABLE IF NOT EXISTS attribution (
     commit_sha TEXT PRIMARY KEY,
     origin TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS decision_events (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    repository_id TEXT NOT NULL,
+    commit_sha TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    recorded_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    payload TEXT NOT NULL,
+    UNIQUE(repository_id, commit_sha, revision),
+    FOREIGN KEY(repository_id, commit_sha) REFERENCES observations(repository_id, commit_sha)
+);
 CREATE TABLE IF NOT EXISTS reviews (
     pattern_id TEXT NOT NULL,
     fingerprint TEXT NOT NULL,
